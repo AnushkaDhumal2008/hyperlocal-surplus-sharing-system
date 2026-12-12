@@ -1,4 +1,4 @@
-from backend.database import get_db_connection
+from database.database import get_db_connection
 
 
 def test_database():
