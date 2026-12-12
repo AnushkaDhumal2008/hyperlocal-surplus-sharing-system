@@ -34,9 +34,73 @@
         </section>
 
         <section id="items">
-            <h2>Available Surplus Items</h2>
-            <p>Find useful items shared by people in your neighbourhood.</p>
-        </section>
+    <h2>Available Surplus Items</h2>
+    <p>Find useful items shared by people in your neighbourhood.</p>
+
+    <div class="items-container">
+
+        <div class="item-card">
+            <h3>Fresh Vegetables</h3>
+            <p>Category: Food</p>
+            <p>Quantity: 5 kg</p>
+            <p>Location: Nearby</p>
+            <button>Request Item</button>
+        </div>
+
+        <div class="item-card">
+            <h3>Extra Clothes</h3>
+            <p>Category: Clothing</p>
+            <p>Quantity: 3 pieces</p>
+            <p>Location: Nearby</p>
+            <button>Request Item</button>
+        </div>
+
+        <div class="item-card">
+            <h3>Old Books</h3>
+            <p>Category: Books</p>
+            <p>Quantity: 4 books</p>
+            <p>Location: Nearby</p>
+            <button>Request Item</button>
+        </div>
+
+    </div>
+</section>
+```
+
+## Step 3: Style the item cards
+
+Add this at the bottom of `style.css`:
+
+<CodeBlock language="css" editable>
+.items-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.item-card {
+    background-color: white;
+    width: 220px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.item-card h3 {
+    color: #287a45;
+}
+
+.item-card button {
+    background-color: #287a45;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
 
         <section id="share">
             <h2>Share Your Surplus</h2>
