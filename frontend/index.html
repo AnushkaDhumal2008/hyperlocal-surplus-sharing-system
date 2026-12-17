@@ -24,6 +24,8 @@
         <a href="#items">Available Items</a>
         <a href="#share">Share Items</a>
         <a href="#about">About Us</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
     </nav>
 
     <main>
@@ -55,6 +57,26 @@
                 Find useful items shared by people in your neighbourhood.
             </p>
 
+            
+<!-- Search and Filter -->
+<div class="filter-container">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search for food, clothes, books..."
+    >
+
+    <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="food">Food</option>
+        <option value="clothing">Clothing</option>
+        <option value="books">Books</option>
+        <option value="other">Other</option>
+    </select>
+
+</div>
+
             <div class="items-container">
 
                 <!-- Item 1 -->
@@ -67,6 +89,7 @@
                     <p>Quantity: 5 kg</p>
 
                     <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
 
                     <button type="button">Request Item</button>
 
@@ -83,6 +106,7 @@
                     <p>Quantity: 3 pieces</p>
 
                     <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
 
                     <button type="button">Request Item</button>
 
@@ -99,6 +123,7 @@
                     <p>Quantity: 4 books</p>
 
                     <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
 
                     <button type="button">Request Item</button>
 

@@ -1,0 +1,307 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f8f3;
+    color: #333;
+}
+
+/* Header */
+
+header {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+/* Navigation bar */
+
+nav {
+    background-color: #1d6035;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Main section */
+
+main {
+    padding: 35px 15px;
+}
+
+.dashboard-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-container > h2 {
+    text-align: center;
+    color: #287a45;
+    margin-top: 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+/* User Profile */
+
+.profile-section {
+    margin: 35px 0;
+}
+
+.profile-section h2 {
+    text-align: center;
+    color: #287a45;
+    margin-bottom: 20px;
+}
+
+.profile-card {
+    max-width: 550px;
+    margin: 0 auto;
+    padding: 25px;
+    background-color: #f5f8f3;
+    border: 1px solid #dce9df;
+    border-radius: 10px;
+}
+
+.profile-card p {
+    font-size: 16px;
+    line-height: 1.6;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dce9df;
+}
+
+.profile-card strong {
+    color: #285c3b;
+}
+
+.profile-card span {
+    color: #555;
+}
+
+#editProfileBtn {
+    display: block;
+    margin: 20px auto 0;
+    background-color: #287a45;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#editProfileBtn:hover {
+    background-color: #1d6035;
+}
+
+/* Role selection */
+
+.role-selection {
+    max-width: 350px;
+    margin: 0 auto 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.role-selection label {
+    font-weight: bold;
+    color: #285c3b;
+}
+
+.role-selection select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: white;
+}
+
+/* Dashboard Statistics */
+
+.statistics-section {
+    margin: 35px 0;
+}
+
+.statistics-section h2 {
+    text-align: center;
+    color: #287a45;
+    margin-bottom: 25px;
+}
+
+.statistics-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background-color: #f5f8f3;
+    border: 1px solid #dce9df;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    color: #287a45;
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.stat-card p {
+    color: #1d6035;
+    font-size: 32px;
+    font-weight: bold;
+    margin: 10px 0 0;
+}
+
+/* Dashboard sections */
+
+.dashboard-section h2 {
+    text-align: center;
+    color: #287a45;
+}
+
+.dashboard-section > p {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Dashboard cards */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.dashboard-card {
+    background-color: #f5f8f3;
+    border: 1px solid #dce9df;
+    border-radius: 10px;
+    padding: 25px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dashboard-card h3 {
+    color: #287a45;
+    margin-top: 0;
+}
+
+.dashboard-card p {
+    line-height: 1.6;
+    min-height: 75px;
+}
+
+.dashboard-card button {
+    background-color: #287a45;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.dashboard-card button:hover:not(:disabled) {
+    background-color: #1d6035;
+}
+
+.dashboard-card button:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+.dashboard-card a {
+    text-decoration: none;
+}
+
+/* Note */
+
+.dashboard-note {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-top: 35px;
+}
+
+/* Footer */
+
+footer {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+/* Responsive design */
+
+@media (max-width: 750px) {
+    .dashboard-cards,
+    .statistics-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .dashboard-cards,
+    .statistics-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-container {
+        padding: 20px;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
