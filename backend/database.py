@@ -40,6 +40,18 @@ def init_db():
         )
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS reservations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id INTEGER NOT NULL,
+            receiver_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL,
+            status TEXT DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (item_id) REFERENCES items(id),
+            FOREIGN KEY (receiver_id) REFERENCES users(id)
+        )
+    """)
     conn.commit()
     conn.close()
 
