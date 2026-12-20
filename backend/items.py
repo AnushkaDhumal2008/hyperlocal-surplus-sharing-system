@@ -41,14 +41,19 @@ def add_item():
 
     try:
         conn.execute("""
-            INSERT INTO items (user_id, item_name, description, quantity, location)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO items (
+                user_id, item_name, description, quantity,
+                location, category, condition
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
             user_id,
             data["item_name"],
             data.get("description", ""),
             quantity,
-            data.get("location", "")
+            data.get("location", ""),
+            data.get("category", ""),
+            data.get("condition", "")
         ))
 
         conn.commit()
@@ -56,7 +61,6 @@ def add_item():
 
     finally:
         conn.close()
-
 # Update an existing surplus item
 def update_item(item_id):
     data = request.get_json()
