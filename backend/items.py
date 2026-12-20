@@ -1,6 +1,6 @@
 from flask import jsonify, request
 from flask_jwt_extended import get_jwt_identity
-from database import get_db_connection
+from database.database import get_db_connection
 
 # Get all available surplus items
 def get_items():
