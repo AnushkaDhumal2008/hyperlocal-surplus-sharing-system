@@ -95,13 +95,16 @@ def update_item(item_id):
 
         conn.execute("""
             UPDATE items
-            SET item_name = ?, description = ?, quantity = ?, location = ?
+            SET item_name = ?, description = ?, quantity = ?,
+                location = ?, category = ?, condition = ?
             WHERE id = ?
         """, (
             data.get("item_name", item["item_name"]),
             data.get("description", item["description"]),
             data.get("quantity", item["quantity"]),
             data.get("location", item["location"]),
+            data.get("category", item["category"]),
+            data.get("condition", item["condition"]),
             item_id
         ))
 
