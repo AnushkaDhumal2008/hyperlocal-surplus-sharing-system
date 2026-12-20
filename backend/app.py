@@ -3,7 +3,7 @@ from flask import Flask, jsonify, request
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity, get_jwt
 
 
-from database import init_db, get_db_connection
+from database.database import init_db, get_db_connection
 from users import register_user, login_user
 from items import get_items, add_item, update_item, delete_item
 from reservations import reserve_item, get_reservations, update_reservation_status
