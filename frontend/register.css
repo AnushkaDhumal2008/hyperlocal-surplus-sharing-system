@@ -1,0 +1,166 @@
+
+/* General Styling */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f8f3;
+    color: #333;
+}
+
+/* Header */
+
+header {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+/* Main Section */
+
+main {
+    padding: 30px 15px;
+}
+
+.register-container {
+    max-width: 550px;
+    margin: 20px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.register-container h2 {
+    text-align: center;
+    color: #287a45;
+    margin-top: 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+/* Registration Form */
+
+#registerForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#registerForm label {
+    font-weight: bold;
+    margin-top: 8px;
+    color: #285c3b;
+}
+
+#registerForm input,
+#registerForm select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: white;
+}
+
+#registerForm input:focus,
+#registerForm select:focus {
+    outline: none;
+    border-color: #287a45;
+}
+
+/* Register Button */
+
+#registerForm button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: #287a45;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#registerForm button:hover {
+    background-color: #1d6035;
+}
+
+/* Links */
+
+.login-link,
+.home-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+a {
+    color: #287a45;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Validation Message */
+
+#message {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+#message.error {
+    color: #d62828;
+}
+
+#message.success {
+    color: #287a45;
+}
+
+/* Footer */
+
+footer {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+
+    .register-container {
+        padding: 20px;
+        margin: 10px auto;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+}

@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - Hyperlocal Surplus Sharing System</title>
+
+    <link rel="stylesheet" href="register.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Hyperlocal Surplus Sharing System</h1>
+        <p>Share More, Waste Less, Help Others!</p>
+    </header>
+
+    <main>
+
+        <section class="register-container">
+
+            <h2>Create Your Account</h2>
+            <p class="subtitle">Join our community today!</p>
+
+            <form id="registerForm" novalidate>
+
+                <label for="fullName">Full Name:</label>
+                <input type="text" id="fullName"
+                    placeholder="Enter your full name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email"
+                    placeholder="Enter your email" required>
+
+                <label for="password">Password:</label>
+                <input type="password" id="password"
+                    placeholder="Create a password" required>
+
+                <label for="confirmPassword">Confirm Password:</label>
+                <input type="password" id="confirmPassword"
+                    placeholder="Confirm your password" required>
+
+                <label for="phone">Phone Number:</label>
+                <input type="tel" id="phone"
+                    placeholder="Enter your phone number" required>
+
+                <label for="location">Location:</label>
+                <input type="text" id="location"
+                    placeholder="Enter your location" required>
+
+                <label for="role">Register As:</label>
+
+                <select id="role" required>
+                    <option value="">Select Role</option>
+                    <option value="Donor">Donor</option>
+                    <option value="Receiver">Receiver</option>
+                </select>
+
+                <button type="submit">Register</button>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="login.html">Login here</a>
+            </p>
+
+            <p class="home-link">
+                <a href="index.html">Back to Home</a>
+            </p>
+
+            <p id="message" role="status"></p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Hyperlocal Surplus Sharing System</p>
+        <p>Share More | Waste Less | Help Others!</p>
+    </footer>
+
+    <script src="./register.js"></script>
+
+</body>
+</html>

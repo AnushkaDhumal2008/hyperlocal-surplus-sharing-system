@@ -1,0 +1,389 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f8f3;
+}
+
+header {
+    background-color: #287a45;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+button {
+    background-color: #287a45;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Navigation bar */
+nav {
+    background-color: #ffffff;
+    padding: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+nav a {
+    color: #287a45;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+nav a:hover {
+    color: #174d2b;
+    text-decoration: underline;
+}
+
+/* Main content */
+main {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* Website sections */
+main section {
+    background-color: white;
+    padding: 35px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+main section h2 {
+    color: #287a45;
+    margin-top: 0;
+}
+
+main section p {
+    color: #555555;
+    line-height: 1.7;
+}
+
+/* Welcome section */
+.welcome {
+    text-align: center;
+    background-color: #e6f2e8;
+    padding: 55px 30px;
+}
+
+/* Buttons and button links */
+button, .btn {
+    background-color: #287a45;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover, .btn:hover {
+    background-color: #174d2b;
+}
+
+/* Footer */
+footer {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 22px;
+    margin-top: 30px;
+}
+
+/* Mobile responsive design */
+@media (max-width: 600px) {
+    nav {
+        gap: 15px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    main section {
+        padding: 22px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+}
+
+/* Navigation */
+nav {
+    background-color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    text-decoration: none;
+    color: #287a45;
+    margin: 15px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #14532d;
+}
+
+/* Main sections */
+section {
+    padding: 35px 20px;
+    margin: 20px;
+    border-radius: 10px;
+}
+
+/* Welcome section */
+#home {
+    background-color: #e8f5e9;
+    text-align: center;
+    padding: 60px 20px;
+}
+
+h2 {
+    color: #287a45;
+}
+
+/* Available items */
+#items {
+    background-color: white;
+}
+
+/* Share section */
+#share {
+    background-color: #e8f5e9;
+}
+
+/* About section */
+#about {
+    background-color: white;
+}
+
+/* Footer */
+footer {
+    background-color: #287a45;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+/* Share Item Form */
+
+#share {
+    background-color: #e8f5e9;
+    text-align: center;
+}
+
+#shareForm {
+    max-width: 500px;
+    margin: 25px auto;
+    padding: 25px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    text-align: left;
+}
+
+#shareForm label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #287a45;
+}
+
+#shareForm input,
+#shareForm select,
+#shareForm textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+#shareForm textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+#shareForm button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #287a45;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#shareForm button:hover {
+    background-color: #14532d;
+}
+/* Responsive Website Design */
+
+@media (max-width: 768px) {
+
+    nav a {
+        display: inline-block;
+        margin: 8px;
+    }
+
+    .items-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .item-card {
+        width: 85%;
+    }
+
+    section {
+        margin: 10px;
+        padding: 20px;
+    }
+
+    #shareForm {
+        width: 90%;
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 24px;
+    }
+}
+
+/* ===== ITEM CARDS DESIGN ===== */
+
+.items-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 25px;
+}
+
+.item-card {
+    background-color: #f5f8f3;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #d5e5d7;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+    transition: transform 0.3s ease;
+}
+
+.item-card:hover {
+    transform: translateY(-5px);
+}
+
+.item-card h3 {
+    color: #287a45;
+    margin-top: 0;
+}
+
+.item-card p {
+    color: #555;
+    line-height: 1.5;
+}
+
+.item-card button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Responsive item cards */
+
+@media (max-width: 768px) {
+    .items-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Better sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* SEARCH AND FILTER DESIGN */
+
+.filter-container {
+    display: flex;
+    gap: 15px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.filter-container input,
+.filter-container select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.filter-container input {
+    flex: 2;
+    min-width: 200px;
+}
+
+.filter-container select {
+    flex: 1;
+    min-width: 160px;
+}
+
+.filter-container input:focus,
+.filter-container select:focus {
+    outline: 2px solid #287a45;
+    border-color: #287a45;
+}
+
+@media (max-width: 600px) {
+    .filter-container {
+        flex-direction: column;
+    }
+}
+
+/* ITEM AVAILABILITY STATUS */
+
+.item-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.item-status.available {
+    background-color: #d9f5df;
+    color: #176b32;
+}
+
+.item-status.requested {
+    background-color: #fff0cc;
+    color: #936000;
+}
+
+/* Disabled request button */
+
+.item-card button:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+.item-card button:disabled {
+    background-color: #999;
+    color: white;
+    cursor: not-allowed;
+    opacity: 0.7;
+}

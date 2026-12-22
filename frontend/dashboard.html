@@ -1,0 +1,234 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard - Hyperlocal Surplus Sharing System</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Hyperlocal Surplus Sharing System</h1>
+        <p>Share More, Waste Less, Help Others!</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#available-items">Available Items</a>
+        <a href="index.html#share-items">Share Items</a>
+        <a href="index.html#about">About Us</a>
+        <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+
+    <main>
+
+        <section class="dashboard-container">
+
+            <h2>Welcome to Your Dashboard!</h2>
+
+            <p class="subtitle">
+                Manage your surplus sharing activities here.
+            </p>
+
+            <!-- User Profile -->
+
+            <section class="profile-section">
+
+                <h2>My Profile</h2>
+
+                <div class="profile-card">
+
+                    <p>
+                        <strong>Name:</strong>
+                        <span id="profileName">Not set</span>
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        <span id="profileEmail">Not set</span>
+                    </p>
+
+                    <p>
+                        <strong>Role:</strong>
+                        <span id="profileRole">Donor</span>
+                    </p>
+
+                    <button type="button" id="editProfileBtn">
+                        Edit Profile
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Role Selection -->
+
+            <div class="role-selection">
+
+                <label for="userRole">Select Dashboard Role:</label>
+
+                <select id="userRole">
+                    <option value="donor">Donor</option>
+                    <option value="receiver">Receiver</option>
+                </select>
+
+            </div>
+
+            <!-- Dashboard Statistics -->
+
+            <section class="statistics-section">
+
+                <h2>Dashboard Statistics</h2>
+
+                <div class="statistics-cards">
+
+                    <div class="stat-card">
+                        <h3>Total Shared</h3>
+                        <p id="totalShared">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Available Items</h3>
+                        <p id="totalAvailable">0</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Requested Items</h3>
+                        <p id="totalRequested">0</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Donor Dashboard -->
+
+            <section id="donorDashboard" class="dashboard-section">
+
+                <h2>Donor Dashboard</h2>
+
+                <p>
+                    Help others by sharing your surplus items.
+                </p>
+
+                <div class="dashboard-cards">
+
+                    <div class="dashboard-card">
+                        <h3>Share Items</h3>
+                        <p>
+                            Have extra food, clothes or books?
+                            Share them with people nearby.
+                        </p>
+                        <a href="index.html#share-items">
+                            <button type="button">Share an Item</button>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Available Items</h3>
+                        <p>
+                            Explore the items currently listed
+                            on the platform.
+                        </p>
+                        <a href="index.html#available-items">
+                            <button type="button">View Items</button>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-card">
+
+                        <h3>My Contributions</h3>
+
+                        <p>
+                            Keep track of the items you have shared.
+                        </p>
+
+                        <div id="myContributions">
+                            <p>Loading your shared items...</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Receiver Dashboard -->
+
+            <section id="receiverDashboard"
+                     class="dashboard-section"
+                     hidden>
+
+                <h2>Receiver Dashboard</h2>
+
+                <p>
+                    Find useful surplus items available near you.
+                </p>
+
+                <div class="dashboard-cards">
+
+                    <div class="dashboard-card">
+                        <h3>Browse Items</h3>
+                        <p>
+                            Explore food, clothes, books and
+                            other available items.
+                        </p>
+                        <a href="index.html#available-items">
+                            <button type="button">Browse Items</button>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Request Items</h3>
+                        <p>
+                            Find an item you need and send
+                            a request to its donor.
+                        </p>
+                        <a href="index.html#available-items">
+                            <button type="button">Request an Item</button>
+                        </a>
+                    </div>
+
+                    <div class="dashboard-card">
+
+                        <h3>My Requests</h3>
+
+                        <p>
+                            Keep track of the items you have requested.
+                        </p>
+
+                        <div id="myRequests">
+                            <p>Loading your requests...</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <p class="dashboard-note">
+                Note: This is a frontend demonstration.
+                Actual user accounts and activity tracking
+                will be connected through the backend.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Hyperlocal Surplus Sharing System</p>
+        <p>Share More | Waste Less | Help Others!</p>
+    </footer>
+
+    <script src="./dashboard.js"></script>
+
+</body>
+</html>

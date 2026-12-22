@@ -1,66 +1,259 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Hyperlocal Surplus Sharing System</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+    <!-- Website Header -->
     <header>
         <h1>Hyperlocal Surplus Sharing System</h1>
         <p>Share More, Waste Less, Help Others!</p>
     </header>
 
+    <!-- Navigation Bar -->
     <nav>
         <a href="#home">Home</a>
         <a href="#items">Available Items</a>
         <a href="#share">Share Items</a>
         <a href="#about">About Us</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
     </nav>
 
-    <main id="home">
+    <main>
 
-        <section class="welcome">
+        <!-- Home Section -->
+        <section id="home">
+
             <h2>Welcome to Our Community!</h2>
+
             <p>
                 Connect with people nearby to share surplus food
                 and useful items. Together, we can reduce waste
                 and build a better community.
             </p>
-            <a href="#share" class="btn">Share Your Surplus</a>
+
+            <a href="#share">
+                <button type="button">Share Your Surplus</button>
+            </a>
+
         </section>
 
+
+        <!-- Available Items Section -->
         <section id="items">
+
             <h2>Available Surplus Items</h2>
-            <p>Find useful items shared by people in your neighbourhood.</p>
-        </section>
 
-        <section id="share">
-            <h2>Share Your Surplus</h2>
-            <p>Have extra food or useful items? Give them a second life!</p>
-        </section>
-
-        <section id="about">
-            <h2>About Our Project</h2>
             <p>
-                Our Hyperlocal Surplus Sharing System aims to connect
-                surplus providers with people who need those items.
-                Our goal is to reduce waste, encourage sharing and
-                support local communities.
+                Find useful items shared by people in your neighbourhood.
             </p>
+
+            
+<!-- Search and Filter -->
+<div class="filter-container">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search for food, clothes, books..."
+    >
+
+    <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="food">Food</option>
+        <option value="clothing">Clothing</option>
+        <option value="books">Books</option>
+        <option value="other">Other</option>
+    </select>
+
+</div>
+
+            <div class="items-container">
+
+                <!-- Item 1 -->
+                <div class="item-card">
+
+                    <h3>Fresh Vegetables</h3>
+
+                    <p>Category: Food</p>
+
+                    <p>Quantity: 5 kg</p>
+
+                    <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
+
+                    <button type="button">Request Item</button>
+
+                </div>
+
+
+                <!-- Item 2 -->
+                <div class="item-card">
+
+                    <h3>Extra Clothes</h3>
+
+                    <p>Category: Clothing</p>
+
+                    <p>Quantity: 3 pieces</p>
+
+                    <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
+
+                    <button type="button">Request Item</button>
+
+                </div>
+
+
+                <!-- Item 3 -->
+                <div class="item-card">
+
+                    <h3>Old Books</h3>
+
+                    <p>Category: Books</p>
+
+                    <p>Quantity: 4 books</p>
+
+                    <p>Location: Nearby</p>
+                    <p class="item-status available">Available</p>
+
+                    <button type="button">Request Item</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Share Items Section -->
+        <section id="share">
+
+            <h2>Share Your Surplus</h2>
+
+            <p>
+                Have extra food or useful items?
+                Give them a second life!
+            </p>
+
+            <form id="shareForm">
+
+                <label for="itemName">Item Name:</label>
+
+                <input
+                    type="text"
+                    id="itemName"
+                    placeholder="Enter item name"
+                    required
+                >
+
+
+                <label for="category">Category:</label>
+
+                <select id="category" required>
+
+                    <option value="">Select Category</option>
+
+                    <option value="Food">Food</option>
+
+                    <option value="Clothing">Clothing</option>
+
+                    <option value="Books">Books</option>
+
+                    <option value="Other">Other</option>
+
+                </select>
+
+
+                <label for="quantity">Quantity:</label>
+
+                <input
+                    type="text"
+                    id="quantity"
+                    placeholder="Enter quantity"
+                    required
+                >
+
+
+                <label for="location">Location:</label>
+
+                <input
+                    type="text"
+                    id="location"
+                    placeholder="Enter your location"
+                    required
+                >
+
+
+                <label for="contact">Contact Information:</label>
+
+                <input
+                    type="text"
+                    id="contact"
+                    placeholder="Enter contact information"
+                    required
+                >
+
+
+                <label for="description">Description:</label>
+
+                <textarea
+                    id="description"
+                    placeholder="Describe your item"
+                ></textarea>
+
+
+                <button type="submit">Submit Item</button>
+
+            </form>
+
+        </section>
+
+
+        <!-- About Us Section -->
+        <section id="about">
+
+            <h2>About Our Project</h2>
+
+            <p>
+                Our Hyperlocal Surplus Sharing System aims to
+                connect surplus providers with people who need
+                those items.
+            </p>
+
+            <p>
+                Our goal is to reduce waste, encourage sharing,
+                and support local communities.
+            </p>
+
         </section>
 
     </main>
 
+
+    <!-- Footer -->
     <footer>
-        <p>© 2026 Hyperlocal Surplus Sharing System</p>
-        <p>Share More | Waste Less</p>
+
+        <p>
+            &copy; 2026 Hyperlocal Surplus Sharing System
+        </p>
+
+        <p>Share More | Waste Less | Help Others!</p>
+
     </footer>
 
+
+    <!-- JavaScript File -->
     <script src="script.js"></script>
 
 </body>
+
 </html>

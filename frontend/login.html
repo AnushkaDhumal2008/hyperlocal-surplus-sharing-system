@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Hyperlocal Surplus Sharing System</title>
+
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Hyperlocal Surplus Sharing System</h1>
+        <p>Share More, Waste Less, Help Others!</p>
+    </header>
+
+    <main>
+        <section class="login-container">
+
+            <h2>Welcome Back!</h2>
+            <p class="subtitle">Login to your account</p>
+
+            <form id="loginForm" novalidate>
+
+                <label for="email">Email:</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="password">Password:</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <label class="show-password">
+                    <input type="checkbox" id="showPassword">
+                    Show Password
+                </label>
+
+                <p class="forgot-password">
+                    <a href="forgot-password.html">Forgot Password?</a>
+                </p>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <p class="register-link">
+                Don't have an account?
+                <a href="register.html">Register here</a>
+            </p>
+
+            <p class="home-link">
+                <a href="index.html">Back to Home</a>
+            </p>
+
+            <p id="message" role="status"></p>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Hyperlocal Surplus Sharing System</p>
+        <p>Share More | Waste Less | Help Others!</p>
+    </footer>
+
+    <script src="./login.js"></script>
+
+</body>
+</html>
