@@ -7,7 +7,14 @@ from flask_jwt_extended import JWTManager, jwt_required
 from database.database import init_db
 
 from backend.users import register_user, login_user
-from backend.items import get_items, add_item, update_item, delete_item
+from backend.items import (
+    get_items,
+    get_my_items,
+    add_item,
+    update_item,
+    update_item_status,
+    delete_item
+)
 from backend.reservations import (
     reserve_item,
     get_reservations,
@@ -53,9 +60,17 @@ def login():
     return login_user()
 
 
+# Public browsing: available items only
 @app.route("/items", methods=["GET"])
 def items_list():
     return get_items()
+
+
+# Donor: view all own items, including unavailable ones
+@app.route("/my-items", methods=["GET"])
+@jwt_required()
+def my_items_list():
+    return get_my_items()
 
 
 @app.route("/items", methods=["POST"])
@@ -68,6 +83,13 @@ def items_add():
 @jwt_required()
 def items_update(item_id):
     return update_item(item_id)
+
+
+# Donor: change item availability
+@app.route("/items/<int:item_id>/status", methods=["PUT"])
+@jwt_required()
+def items_status_update(item_id):
+    return update_item_status(item_id)
 
 
 @app.route("/items/<int:item_id>", methods=["DELETE"])

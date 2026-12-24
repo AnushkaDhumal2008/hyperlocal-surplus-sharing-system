@@ -127,15 +127,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            const items = await apiRequest("/items");
-
-            const contributions = items.filter(function (item) {
-                return String(item.user_id) === String(profile.id);
-            });
+            const contributions = await apiRequest("/my-items");
 
             myContributions.innerHTML = "";
 
-            if (contributions.length === 0) {
+            if (!Array.isArray(contributions) || contributions.length === 0) {
                 myContributions.textContent =
                     "You have no contributions yet.";
                 return;
@@ -155,6 +151,40 @@ document.addEventListener("DOMContentLoaded", function () {
                 addDetail(card, "Location: " + (item.location || "Not specified"));
                 addDetail(card, "Description: " + (item.description || "Not provided"));
                 addDetail(card, "Status: " + (item.status || "available"));
+
+                // Change availability status
+                const statusButton = document.createElement("button");
+                statusButton.type = "button";
+
+                statusButton.textContent =
+                    item.status === "available"
+                        ? "Mark Unavailable"
+                        : "Mark Available";
+
+                statusButton.addEventListener("click", async function () {
+
+                    const newStatus =
+                        item.status === "available"
+                            ? "unavailable"
+                            : "available";
+
+                    try {
+
+                        await apiRequest("/items/" + item.id + "/status", {
+                            method: "PUT",
+                            body: JSON.stringify({
+                                status: newStatus
+                            })
+                        });
+
+                        alert("Item marked as " + newStatus + " successfully!");
+
+                        await loadDashboard();
+
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
 
                 // Edit item
                 const editButton = document.createElement("button");
@@ -237,6 +267,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 });
 
+                card.appendChild(statusButton);
                 card.appendChild(editButton);
                 card.appendChild(deleteButton);
 
@@ -300,7 +331,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         "Receiver Email: " +
                         (reservation.requester_email || "Not available")
                     );
-
                 }
 
                 addDetail(card, "Quantity: " + reservation.quantity);
@@ -382,12 +412,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
-            const items = await apiRequest("/items");
+            const items = role === "donor"
+                ? await apiRequest("/my-items")
+                : await apiRequest("/items");
+
             const requests = await apiRequest("/reservations");
 
-            const contributions = items.filter(function (item) {
-                return String(item.user_id) === String(profile.id);
-            });
+            const contributions = role === "donor"
+                ? items
+                : [];
 
             const totalShared = document.getElementById("totalShared");
             const totalAvailable = document.getElementById("totalAvailable");
