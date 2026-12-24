@@ -3,7 +3,7 @@ from flask_jwt_extended import get_jwt_identity
 from database.database import get_db_connection
 
 
-# Reserve a surplus item
+# Reserve a surplus item (Receiver only)
 def reserve_item(item_id):
     data = request.get_json()
 
@@ -28,7 +28,9 @@ def reserve_item(item_id):
         ).fetchone()
 
         if not user or user["role"] != "receiver":
-            return jsonify({"error": "Only receivers can reserve items"}), 403
+            return jsonify({
+                "error": "Only receivers can reserve items"
+            }), 403
 
         item = conn.execute(
             "SELECT * FROM items WHERE id = ?",
@@ -39,7 +41,9 @@ def reserve_item(item_id):
             return jsonify({"error": "Item not found"}), 404
 
         if str(item["user_id"]) == str(receiver_id):
-            return jsonify({"error": "You cannot reserve your own item"}), 403
+            return jsonify({
+                "error": "You cannot reserve your own item"
+            }), 403
 
         if item["status"] != "available":
             return jsonify({"error": "Item is not available"}), 400
@@ -47,13 +51,16 @@ def reserve_item(item_id):
         reserved = conn.execute("""
             SELECT COALESCE(SUM(quantity), 0)
             FROM requests
-            WHERE item_id = ? AND status IN ('pending', 'approved')
+            WHERE item_id = ?
+            AND status IN ('pending', 'approved')
         """, (item_id,)).fetchone()[0]
 
         available = item["quantity"] - reserved
 
         if quantity > available:
-            return jsonify({"error": "Requested quantity is not available"}), 400
+            return jsonify({
+                "error": "Requested quantity is not available"
+            }), 400
 
         conn.execute("""
             INSERT INTO requests (item_id, requester_id, quantity)
@@ -91,11 +98,15 @@ def get_reservations():
                     requests.item_id,
                     items.item_name,
                     requests.requester_id AS receiver_id,
+                    requester.name AS requester_name,
+                    requester.email AS requester_email,
                     requests.quantity,
                     requests.status,
                     requests.created_at
                 FROM requests
                 JOIN items ON requests.item_id = items.id
+                JOIN users AS requester
+                    ON requests.requester_id = requester.id
                 WHERE requests.requester_id = ?
             """, (user_id,)).fetchall()
 
@@ -106,24 +117,30 @@ def get_reservations():
                     requests.item_id,
                     items.item_name,
                     requests.requester_id AS receiver_id,
+                    requester.name AS requester_name,
+                    requester.email AS requester_email,
                     requests.quantity,
                     requests.status,
                     requests.created_at
                 FROM requests
                 JOIN items ON requests.item_id = items.id
+                JOIN users AS requester
+                    ON requests.requester_id = requester.id
                 WHERE items.user_id = ?
             """, (user_id,)).fetchall()
 
         else:
             return jsonify({"error": "Invalid user role"}), 403
 
-        return jsonify([dict(reservation) for reservation in reservations])
+        return jsonify([
+            dict(reservation) for reservation in reservations
+        ]), 200
 
     finally:
         conn.close()
 
 
-# Approve or reject a reservation (donor only)
+# Approve or reject a reservation (Donor only)
 def update_reservation_status(reservation_id):
     data = request.get_json()
 
@@ -132,12 +149,21 @@ def update_reservation_status(reservation_id):
             "error": "Status must be approved or rejected"
         }), 400
 
+    new_status = data["status"]
     donor_id = get_jwt_identity()
     conn = get_db_connection()
 
     try:
         reservation = conn.execute("""
-            SELECT requests.id, items.user_id, users.role
+            SELECT
+                requests.id,
+                requests.item_id,
+                requests.quantity,
+                requests.status,
+                items.user_id,
+                items.quantity AS item_quantity,
+                items.status AS item_status,
+                users.role
             FROM requests
             JOIN items ON requests.item_id = items.id
             JOIN users ON items.user_id = users.id
@@ -147,23 +173,48 @@ def update_reservation_status(reservation_id):
         if reservation is None:
             return jsonify({"error": "Reservation not found"}), 404
 
-        if str(reservation["user_id"]) != str(donor_id) or reservation["role"] != "donor":
+        if (
+            str(reservation["user_id"]) != str(donor_id)
+            or reservation["role"] != "donor"
+        ):
             return jsonify({
                 "error": "Only the item's donor can update this reservation"
             }), 403
+
+        if reservation["status"] != "pending":
+            return jsonify({
+                "error": "This reservation has already been processed"
+            }), 400
+
+        if new_status == "approved":
+            if reservation["item_status"] != "available":
+                return jsonify({
+                    "error": "This item is no longer available"
+                }), 400
+
+            approved_quantity = conn.execute("""
+                SELECT COALESCE(SUM(quantity), 0)
+                FROM requests
+                WHERE item_id = ?
+                AND status = 'approved'
+            """, (reservation["item_id"],)).fetchone()[0]
+
+            if approved_quantity + reservation["quantity"] > reservation["item_quantity"]:
+                return jsonify({
+                    "error": "Not enough item quantity available to approve this request"
+                }), 400
 
         conn.execute("""
             UPDATE requests
             SET status = ?
             WHERE id = ?
-        """, (data["status"], reservation_id))
+        """, (new_status, reservation_id))
 
         conn.commit()
 
         return jsonify({
-            "message": f"Reservation {data['status']} successfully!"
+            "message": f"Reservation {new_status} successfully!"
         }), 200
 
     finally:
         conn.close()
-

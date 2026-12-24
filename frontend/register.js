@@ -1,33 +1,11 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Get registration form
     const registerForm = document.getElementById("registerForm");
     const message = document.getElementById("message");
 
-    // Storage key
-    const PROFILE_KEY = "hyperlocalUserProfile";
+    const API_URL = "http://127.0.0.1:5000";
 
-    // Create a password hash using Web Crypto
-    async function hashPassword(password, salt) {
-
-        const encoder = new TextEncoder();
-
-        const passwordData = encoder.encode(salt + password);
-
-        const hashBuffer = await crypto.subtle.digest(
-            "SHA-256",
-            passwordData
-        );
-
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-
-        return hashArray.map(function (byte) {
-            return byte.toString(16).padStart(2, "0");
-        }).join("");
-    }
-
-    // Handle registration
     registerForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
@@ -36,75 +14,63 @@ document.addEventListener("DOMContentLoaded", function () {
         const email = document.getElementById("email").value.trim().toLowerCase();
         const password = document.getElementById("password").value;
         const confirmPassword = document.getElementById("confirmPassword").value;
-        const phone = document.getElementById("phone").value.trim();
-        const location = document.getElementById("location").value.trim();
         const role = document.getElementById("role").value;
 
-        // Check required fields
+        // Validate form
         if (!registerForm.checkValidity()) {
             registerForm.reportValidity();
             return;
         }
 
-        // Check whether passwords match
+        // Check password confirmation
         if (password !== confirmPassword) {
-            message.textContent =
-                "Passwords do not match! Please try again.";
-
+            message.textContent = "Passwords do not match!";
             message.className = "error";
             return;
         }
 
-        // Check browser support
-        if (!window.crypto || !window.crypto.subtle) {
-            message.textContent =
-                "Secure password processing is unavailable. Please use Live Server.";
-
-            message.className = "error";
-            return;
-        }
+        message.textContent = "Creating your account...";
+        message.className = "";
 
         try {
 
-            // Generate a random salt
-            const saltArray = crypto.getRandomValues(new Uint8Array(16));
+            const response = await fetch(`${API_URL}/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: fullName,
+                    email: email,
+                    password: password,
+                    role: role
+                })
+            });
 
-            const salt = Array.from(saltArray).map(function (byte) {
-                return byte.toString(16).padStart(2, "0");
-            }).join("");
+            const data = await response.json();
 
-            // Hash password
-            const passwordHash = await hashPassword(password, salt);
+            if (!response.ok) {
+                message.textContent =
+                    data.message || data.error || "Registration failed.";
 
-            // Create user profile
-            const userProfile = {
-                name: fullName,
-                email: email,
-                phone: phone,
-                location: location,
-                role: role,
-                passwordHash: passwordHash,
-                passwordSalt: salt
-            };
+                message.className = "error";
+                return;
+            }
 
-            // Save profile
-            localStorage.setItem(
-                PROFILE_KEY,
-                JSON.stringify(userProfile)
-            );
-
-            // Show success message
             message.textContent =
-                "Registration successful! Your profile has been saved.";
+                data.message || "Registration successful!";
 
             message.className = "success";
 
-            console.log("User profile saved successfully!");
+            // Redirect to login after successful registration
+            setTimeout(function () {
+                window.location.href = "login.html";
+            }, 1500);
 
         } catch (error) {
 
             message.textContent =
-                "Something went wrong during registration. Please try again.";
+                "Unable to connect to the server. Please check that Flask is running.";
 
             message.className = "error";
 

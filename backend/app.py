@@ -1,9 +1,10 @@
 import os
 
 from flask import Flask, jsonify
+from flask_cors import CORS
 from flask_jwt_extended import JWTManager, jwt_required
 
-from database.database import init_db, get_db_connection
+from database.database import init_db
 
 from backend.users import register_user, login_user
 from backend.items import get_items, add_item, update_item, delete_item
@@ -13,8 +14,10 @@ from backend.reservations import (
     update_reservation_status
 )
 
-
 app = Flask(__name__)
+
+# Enable frontend-backend communication
+CORS(app)
 
 # Initialize JWT
 app.config["JWT_SECRET_KEY"] = os.environ.get(
@@ -24,18 +27,15 @@ app.config["JWT_SECRET_KEY"] = os.environ.get(
 
 jwt = JWTManager(app)
 
-
 # Initialize database
 init_db()
 
 
-# Home route
 @app.route("/")
 def home():
     return "Welcome to Hyperlocal Surplus Sharing System!"
 
 
-# Test route
 @app.route("/test")
 def test():
     return jsonify({
@@ -43,76 +43,51 @@ def test():
     }), 200
 
 
-# Get all users
-@app.route("/users", methods=["GET"])
-def get_users():
-    conn = get_db_connection()
-
-    try:
-        users = conn.execute(
-            "SELECT id, name, email, role FROM users"
-        ).fetchall()
-
-        return jsonify([dict(user) for user in users]), 200
-
-    finally:
-        conn.close()
-
-
-# User registration
 @app.route("/register", methods=["POST"])
 def register():
     return register_user()
 
 
-# User login
 @app.route("/login", methods=["POST"])
 def login():
     return login_user()
 
 
-# Get available items
 @app.route("/items", methods=["GET"])
 def items_list():
     return get_items()
 
 
-# Add a new item
 @app.route("/items", methods=["POST"])
 @jwt_required()
 def items_add():
     return add_item()
 
 
-# Update an item
 @app.route("/items/<int:item_id>", methods=["PUT"])
 @jwt_required()
 def items_update(item_id):
     return update_item(item_id)
 
 
-# Delete an item
 @app.route("/items/<int:item_id>", methods=["DELETE"])
 @jwt_required()
 def items_delete(item_id):
     return delete_item(item_id)
 
 
-# Reserve an item
 @app.route("/items/<int:item_id>/reserve", methods=["POST"])
 @jwt_required()
 def items_reserve(item_id):
     return reserve_item(item_id)
 
 
-# Get reservations
 @app.route("/reservations", methods=["GET"])
 @jwt_required()
 def reservations_list():
     return get_reservations()
 
 
-# Update reservation status
 @app.route("/reservations/<int:reservation_id>", methods=["PUT"])
 @jwt_required()
 def reservations_update(reservation_id):

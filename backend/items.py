@@ -20,30 +20,43 @@ def get_items():
         conn.close()
 
 
-# Add a new surplus item
+# Add a new surplus item (Donor only)
 def add_item():
     data = request.get_json()
 
     if not data:
         return jsonify({"error": "Request data is required"}), 400
 
-    item_name = data.get("item_name")
-
-    if not isinstance(item_name, str) or not item_name.strip():
-        return jsonify({"error": "Valid item name is required"}), 400
-
-    try:
-        quantity = int(data.get("quantity"))
-    except (ValueError, TypeError):
-        return jsonify({"error": "Quantity must be a valid number"}), 400
-
-    if quantity <= 0:
-        return jsonify({"error": "Quantity must be greater than zero"}), 400
-
     user_id = get_jwt_identity()
     conn = get_db_connection()
 
     try:
+        user = conn.execute(
+            "SELECT role FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+
+        if user["role"] != "donor":
+            return jsonify({
+                "error": "Only donors can add items"
+            }), 403
+
+        item_name = data.get("item_name")
+
+        if not isinstance(item_name, str) or not item_name.strip():
+            return jsonify({"error": "Valid item name is required"}), 400
+
+        try:
+            quantity = int(data.get("quantity"))
+        except (ValueError, TypeError):
+            return jsonify({"error": "Quantity must be a valid number"}), 400
+
+        if quantity <= 0:
+            return jsonify({"error": "Quantity must be greater than zero"}), 400
+
         conn.execute("""
             INSERT INTO items (
                 user_id, item_name, description, quantity,
@@ -70,7 +83,7 @@ def add_item():
         conn.close()
 
 
-# Update an existing surplus item
+# Update an existing surplus item (Donor only)
 def update_item(item_id):
     data = request.get_json()
 
@@ -81,6 +94,19 @@ def update_item(item_id):
     conn = get_db_connection()
 
     try:
+        user = conn.execute(
+            "SELECT role FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+
+        if user["role"] != "donor":
+            return jsonify({
+                "error": "Only donors can edit items"
+            }), 403
+
         item = conn.execute(
             "SELECT * FROM items WHERE id = ?",
             (item_id,)
@@ -136,12 +162,25 @@ def update_item(item_id):
         conn.close()
 
 
-# Delete an existing surplus item
+# Delete an existing surplus item (Donor only)
 def delete_item(item_id):
     user_id = get_jwt_identity()
     conn = get_db_connection()
 
     try:
+        user = conn.execute(
+            "SELECT role FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+
+        if user["role"] != "donor":
+            return jsonify({
+                "error": "Only donors can delete items"
+            }), 403
+
         item = conn.execute(
             "SELECT * FROM items WHERE id = ?",
             (item_id,)

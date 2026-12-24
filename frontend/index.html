@@ -26,6 +26,7 @@
         <a href="#about">About Us</a>
         <a href="register.html">Register</a>
         <a href="login.html">Login</a>
+        <a href="dashboard.html">Dashboard</a>
     </nav>
 
     <main>
@@ -47,7 +48,6 @@
 
         </section>
 
-
         <!-- Available Items Section -->
         <section id="items">
 
@@ -57,82 +57,33 @@
                 Find useful items shared by people in your neighbourhood.
             </p>
 
-            
-<!-- Search and Filter -->
-<div class="filter-container">
+            <!-- Search and Filter -->
+            <div class="filter-container">
 
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Search for food, clothes, books..."
-    >
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search for food, clothes, books..."
+                >
 
-    <select id="categoryFilter">
-        <option value="all">All Categories</option>
-        <option value="food">Food</option>
-        <option value="clothing">Clothing</option>
-        <option value="books">Books</option>
-        <option value="other">Other</option>
-    </select>
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="food">Food</option>
+                    <option value="clothing">Clothing</option>
+                    <option value="books">Books</option>
+                    <option value="other">Other</option>
+                </select>
 
-</div>
+            </div>
 
-            <div class="items-container">
+            <!-- Items will be loaded from backend -->
+            <div class="items-container" id="itemsContainer">
 
-                <!-- Item 1 -->
-                <div class="item-card">
-
-                    <h3>Fresh Vegetables</h3>
-
-                    <p>Category: Food</p>
-
-                    <p>Quantity: 5 kg</p>
-
-                    <p>Location: Nearby</p>
-                    <p class="item-status available">Available</p>
-
-                    <button type="button">Request Item</button>
-
-                </div>
-
-
-                <!-- Item 2 -->
-                <div class="item-card">
-
-                    <h3>Extra Clothes</h3>
-
-                    <p>Category: Clothing</p>
-
-                    <p>Quantity: 3 pieces</p>
-
-                    <p>Location: Nearby</p>
-                    <p class="item-status available">Available</p>
-
-                    <button type="button">Request Item</button>
-
-                </div>
-
-
-                <!-- Item 3 -->
-                <div class="item-card">
-
-                    <h3>Old Books</h3>
-
-                    <p>Category: Books</p>
-
-                    <p>Quantity: 4 books</p>
-
-                    <p>Location: Nearby</p>
-                    <p class="item-status available">Available</p>
-
-                    <button type="button">Request Item</button>
-
-                </div>
+                <p>Loading available items...</p>
 
             </div>
 
         </section>
-
 
         <!-- Share Items Section -->
         <section id="share">
@@ -155,33 +106,27 @@
                     required
                 >
 
-
                 <label for="category">Category:</label>
 
                 <select id="category" required>
 
                     <option value="">Select Category</option>
-
                     <option value="Food">Food</option>
-
                     <option value="Clothing">Clothing</option>
-
                     <option value="Books">Books</option>
-
                     <option value="Other">Other</option>
 
                 </select>
 
-
                 <label for="quantity">Quantity:</label>
 
                 <input
-                    type="text"
+                    type="number"
                     id="quantity"
                     placeholder="Enter quantity"
+                    min="1"
                     required
                 >
-
 
                 <label for="location">Location:</label>
 
@@ -192,16 +137,13 @@
                     required
                 >
 
-
                 <label for="contact">Contact Information:</label>
 
                 <input
                     type="text"
                     id="contact"
                     placeholder="Enter contact information"
-                    required
                 >
-
 
                 <label for="description">Description:</label>
 
@@ -210,13 +152,11 @@
                     placeholder="Describe your item"
                 ></textarea>
 
-
                 <button type="submit">Submit Item</button>
 
             </form>
 
         </section>
-
 
         <!-- About Us Section -->
         <section id="about">
@@ -238,7 +178,6 @@
 
     </main>
 
-
     <!-- Footer -->
     <footer>
 
@@ -249,7 +188,6 @@
         <p>Share More | Waste Less | Help Others!</p>
 
     </footer>
-
 
     <!-- JavaScript File -->
     <script src="script.js"></script>

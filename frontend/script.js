@@ -1,35 +1,34 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Get homepage elements
     const shareForm = document.getElementById("shareForm");
-    const itemsContainer = document.querySelector(".items-container");
-
+    const itemsContainer = document.getElementById("itemsContainer");
     const searchInput = document.getElementById("searchInput");
     const categoryFilter = document.getElementById("categoryFilter");
 
-    // Storage keys
-    const STORAGE_KEY = "hyperlocalSharedItems";
-    const REQUEST_KEY = "hyperlocalRequestedItems";
+    const API_URL = "http://127.0.0.1:5000";
 
-    // Get saved items
-    function getSavedItems() {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    // Get authentication token
+    function getToken() {
+        return sessionStorage.getItem("accessToken");
     }
 
-    // Save items
-    function saveItems(items) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    // Get logged-in user profile
+    function getUserProfile() {
+        try {
+            return JSON.parse(
+                sessionStorage.getItem("hyperlocalUserProfile") || "null"
+            );
+        } catch (error) {
+            return null;
+        }
     }
 
-    // Get requested items
-    function getRequestedItems() {
-        return JSON.parse(localStorage.getItem(REQUEST_KEY)) || [];
-    }
-
-    // Save requested items
-    function saveRequestedItems(items) {
-        localStorage.setItem(REQUEST_KEY, JSON.stringify(items));
+    // Common API headers
+    function getHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + getToken()
+        };
     }
 
     // Create an item card
@@ -40,31 +39,35 @@ document.addEventListener("DOMContentLoaded", function () {
         itemCard.dataset.itemId = item.id;
 
         const heading = document.createElement("h3");
-        heading.textContent = item.name;
+        heading.textContent = item.item_name;
 
         const categoryText = document.createElement("p");
-        categoryText.textContent = "Category: " + item.category;
+        categoryText.textContent =
+            "Category: " + (item.category || "Other");
 
         const quantityText = document.createElement("p");
         quantityText.textContent = "Quantity: " + item.quantity;
 
         const locationText = document.createElement("p");
-        locationText.textContent = "Location: " + item.location;
+        locationText.textContent =
+            "Location: " + (item.location || "Not specified");
 
         const descriptionText = document.createElement("p");
-        descriptionText.textContent = item.description;
+        descriptionText.textContent = item.description || "";
 
         const status = document.createElement("p");
-        status.className = "item-status " + item.status.toLowerCase();
-        status.textContent = item.status;
+        status.className = "item-status";
+        status.textContent = item.status || "available";
 
         const requestButton = document.createElement("button");
+        requestButton.type = "button";
+        requestButton.textContent = "Request Item";
 
-        requestButton.textContent =
-            item.status === "Request Sent" ? "Request Sent" : "Request Item";
+        const userProfile = getUserProfile();
 
-        if (item.status === "Request Sent") {
+        if (!userProfile || userProfile.role !== "receiver") {
             requestButton.disabled = true;
+            requestButton.textContent = "Receiver login required";
         }
 
         itemCard.appendChild(heading);
@@ -78,161 +81,194 @@ document.addEventListener("DOMContentLoaded", function () {
         return itemCard;
     }
 
-    // Display saved items on homepage
-    function displaySavedItems() {
+    // Fetch items from Flask backend
+    async function loadItems() {
 
         if (!itemsContainer) return;
 
-        const savedItems = getSavedItems();
+        try {
 
-        savedItems.forEach(function (item) {
+            const response = await fetch(`${API_URL}/items`);
+            const data = await response.json();
 
-            const existingCard = itemsContainer.querySelector(
-                '[data-item-id="' + item.id + '"]'
-            );
-
-            if (!existingCard) {
-                itemsContainer.appendChild(createItemCard(item));
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Unable to load items."
+                );
             }
 
-        });
+            itemsContainer.innerHTML = "";
 
+            if (!Array.isArray(data) || data.length === 0) {
+                itemsContainer.textContent =
+                    "No available items found.";
+                return;
+            }
+
+            data.forEach(function (item) {
+                itemsContainer.appendChild(createItemCard(item));
+            });
+
+            filterItems();
+
+        } catch (error) {
+
+            console.error("Loading items error:", error);
+
+            itemsContainer.textContent =
+                "Unable to load items. Please check that the backend server is running.";
+        }
     }
 
-    // Handle sharing a new item
-    if (shareForm && itemsContainer) {
+    // Share a new item
+    if (shareForm) {
 
-        shareForm.addEventListener("submit", function (event) {
+        shareForm.addEventListener("submit", async function (event) {
 
             event.preventDefault();
-
-            const itemName =
-                document.getElementById("itemName").value.trim();
-
-            const category =
-                document.getElementById("category").value;
-
-            const quantity =
-                document.getElementById("quantity").value.trim();
-
-            const location =
-                document.getElementById("location").value.trim();
-
-            const description =
-                document.getElementById("description").value.trim();
 
             if (!shareForm.checkValidity()) {
                 shareForm.reportValidity();
                 return;
             }
 
-            const newItem = {
-                id: Date.now().toString(),
-                name: itemName,
-                category: category,
-                quantity: quantity,
-                location: location,
-                description: description,
-                status: "Available"
+            const token = getToken();
+            const userProfile = getUserProfile();
+
+            if (!token || !userProfile) {
+                alert("Please log in before sharing an item.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (userProfile.role !== "donor") {
+                alert("Only donors can share items.");
+                return;
+            }
+
+            const itemData = {
+                item_name: document.getElementById("itemName").value.trim(),
+                category: document.getElementById("category").value,
+                quantity: Number(document.getElementById("quantity").value),
+                location: document.getElementById("location").value.trim(),
+                description: document.getElementById("description").value.trim()
             };
 
-            const savedItems = getSavedItems();
-            savedItems.push(newItem);
+            try {
 
-            saveItems(savedItems);
+                const response = await fetch(`${API_URL}/items`, {
+                    method: "POST",
+                    headers: getHeaders(),
+                    body: JSON.stringify(itemData)
+                });
 
-            itemsContainer.appendChild(createItemCard(newItem));
+                const data = await response.json();
 
-            alert("Your item has been added successfully!");
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || data.message || "Unable to share item."
+                    );
+                }
 
-            shareForm.reset();
+                alert(data.message || "Item shared successfully!");
+
+                shareForm.reset();
+
+                await loadItems();
+
+            } catch (error) {
+
+                console.error("Sharing item error:", error);
+                alert(error.message);
+
+            }
 
         });
-
     }
 
-    // Handle Request Item button
+    // Request an item
     if (itemsContainer) {
 
-        itemsContainer.addEventListener("click", function (event) {
+        itemsContainer.addEventListener("click", async function (event) {
 
             const button = event.target.closest("button");
 
-            if (!button) return;
+            if (!button || button.disabled) return;
 
             const itemCard = button.closest(".item-card");
 
-            if (!itemCard || button.disabled) return;
+            if (!itemCard) return;
 
             const itemId = itemCard.dataset.itemId;
 
-            if (itemId) {
+            const token = getToken();
+            const userProfile = getUserProfile();
 
-                const savedItems = getSavedItems();
+            if (!token || !userProfile) {
+                alert("Please log in first.");
+                window.location.href = "login.html";
+                return;
+            }
 
-                const item = savedItems.find(function (savedItem) {
-                    return savedItem.id === itemId;
-                });
+            if (userProfile.role !== "receiver") {
+                alert("Only receivers can request items.");
+                return;
+            }
 
-                if (item) {
+            button.disabled = true;
+            button.textContent = "Sending request...";
 
-                    item.status = "Request Sent";
-                    saveItems(savedItems);
+            try {
 
-                    // Add item to My Requests
-                    const requestedItems = getRequestedItems();
-
-                    const alreadyRequested = requestedItems.some(
-                        function (requestedItem) {
-                            return requestedItem.id === itemId;
-                        }
-                    );
-
-                    if (!alreadyRequested) {
-                        requestedItems.push({
-                            ...item,
-                            requestStatus: "Request Sent"
-                        });
-
-                        saveRequestedItems(requestedItems);
+                const response = await fetch(
+                    `${API_URL}/items/${itemId}/reserve`,
+                    {
+                        method: "POST",
+                        headers: getHeaders(),
+                        body: JSON.stringify({
+                            quantity: 1,
+                            message: "Requesting this item."
+                        })
                     }
+                );
 
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.error || data.message || "Request failed."
+                    );
                 }
 
+                alert(data.message || "Request submitted successfully!");
+
+                button.textContent = "Request Sent";
+
+            } catch (error) {
+
+                console.error("Request error:", error);
+                alert(error.message);
+
+                button.disabled = false;
+                button.textContent = "Request Item";
+
             }
-
-            const itemName =
-                itemCard.querySelector("h3").textContent;
-
-            const status =
-                itemCard.querySelector(".item-status");
-
-            if (status) {
-                status.textContent = "Request Sent";
-                status.className = "item-status requested";
-            }
-
-            button.textContent = "Request Sent";
-            button.disabled = true;
-
-            alert(
-                "Your request for " + itemName +
-                " has been recorded in this demo!"
-            );
 
         });
-
     }
 
     // Search and category filter
     function filterItems() {
 
-        if (!itemsContainer || !searchInput || !categoryFilter) {
-            return;
-        }
+        if (!itemsContainer) return;
 
-        const searchValue = searchInput.value.toLowerCase();
-        const selectedCategory = categoryFilter.value;
+        const searchValue = searchInput
+            ? searchInput.value.toLowerCase().trim()
+            : "";
+
+        const selectedCategory = categoryFilter
+            ? categoryFilter.value
+            : "all";
 
         const itemCards =
             itemsContainer.querySelectorAll(".item-card");
@@ -246,26 +282,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const matchesCategory =
                 selectedCategory === "all" ||
-                itemText.includes(
-                    "category: " + selectedCategory.toLowerCase()
-                );
+                card.querySelector("p").textContent
+                    .toLowerCase()
+                    .includes(selectedCategory.toLowerCase());
 
             card.style.display =
                 matchesSearch && matchesCategory ? "" : "none";
 
         });
-
     }
 
+    // Search event
     if (searchInput) {
         searchInput.addEventListener("input", filterItems);
     }
 
+    // Category filter event
     if (categoryFilter) {
         categoryFilter.addEventListener("change", filterItems);
     }
 
-    // Load saved items when homepage opens
-    displaySavedItems();
+    // Load items when homepage opens
+    loadItems();
 
 });

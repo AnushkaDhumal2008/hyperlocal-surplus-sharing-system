@@ -1,26 +1,31 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Check login session BEFORE loading the dashboard
+    const API_URL = "http://127.0.0.1:5000";
+    const token = sessionStorage.getItem("accessToken");
 
-    const SESSION_KEY = "hyperlocalLoginSession";
-
-    let session;
+    let profile;
 
     try {
-        session = JSON.parse(
-            localStorage.getItem(SESSION_KEY) || "null"
+        profile = JSON.parse(
+            sessionStorage.getItem("hyperlocalUserProfile") || "null"
         );
     } catch (error) {
-        session = null;
+        profile = null;
     }
 
-    if (!session || session.loggedIn !== true) {
+    if (!token || !profile) {
         window.location.replace("login.html");
         return;
     }
 
-    // Get HTML elements
+    const role = String(profile.role || "").toLowerCase();
+
+    if (role !== "donor" && role !== "receiver") {
+        sessionStorage.removeItem("accessToken");
+        sessionStorage.removeItem("hyperlocalUserProfile");
+        window.location.replace("login.html");
+        return;
+    }
 
     const userRole = document.getElementById("userRole");
     const donorDashboard = document.getElementById("donorDashboard");
@@ -28,410 +33,416 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const myContributions = document.getElementById("myContributions");
     const myRequests = document.getElementById("myRequests");
+    const receiverRequests = document.getElementById("receiverRequests");
 
     const profileName = document.getElementById("profileName");
     const profileEmail = document.getElementById("profileEmail");
     const profileRole = document.getElementById("profileRole");
+
     const editProfileBtn = document.getElementById("editProfileBtn");
     const logoutBtn = document.getElementById("logoutBtn");
 
-    // Local Storage keys
+    // API request helper
+    async function apiRequest(endpoint, options = {}) {
 
-    const STORAGE_KEY = "hyperlocalSharedItems";
-    const REQUEST_KEY = "hyperlocalRequestedItems";
-    const PROFILE_KEY = "hyperlocalUserProfile";
+        const response = await fetch(API_URL + endpoint, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+                ...(options.headers || {})
+            }
+        });
 
-    // Get and save shared items
+        let data;
 
-    function getSavedItems() {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    }
-
-    function saveItems(items) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
-    // Get user profile
-
-    function getProfile() {
-        return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
-    }
-
-    function saveProfile(profile) {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-    }
-
-    // Normalize role
-
-    function normalizeRole(role) {
-        return String(role || "").trim().toLowerCase() === "receiver"
-            ? "receiver"
-            : "donor";
-    }
-
-    // Display User Profile
-
-    function displayProfile() {
-        const profile = getProfile();
-
-        if (!profile) {
-            profileName.textContent = "Not set";
-            profileEmail.textContent = "Not set";
-            profileRole.textContent =
-                userRole.value === "receiver" ? "Receiver" : "Donor";
-            return;
+        try {
+            data = await response.json();
+        } catch (error) {
+            data = {};
         }
 
-        profileName.textContent = profile.name || "Not set";
-        profileEmail.textContent = profile.email || "Not set";
-
-        profileRole.textContent =
-            normalizeRole(profile.role) === "receiver"
-                ? "Receiver"
-                : "Donor";
-    }
-
-    // Switch Dashboard Role
-
-    function switchDashboard() {
-        if (userRole.value === "donor") {
-            donorDashboard.hidden = false;
-            receiverDashboard.hidden = true;
-        } else {
-            donorDashboard.hidden = true;
-            receiverDashboard.hidden = false;
-        }
-
-        displayProfile();
-    }
-
-    // Load registered user's role
-
-    const savedProfile = getProfile();
-
-    if (savedProfile) {
-        userRole.value = normalizeRole(savedProfile.role);
-    }
-
-    switchDashboard();
-
-    // Change role and save it
-
-    userRole.addEventListener("change", function () {
-        const profile = getProfile();
-
-        if (profile) {
-            profile.role = userRole.value;
-            saveProfile(profile);
-        }
-
-        switchDashboard();
-    });
-
-    // Edit Profile
-
-    editProfileBtn.addEventListener("click", function () {
-        const profile = getProfile();
-
-        if (!profile) {
-            alert("No registered profile found. Please register first.");
-            return;
-        }
-
-        const newName = prompt("Enter your full name:", profile.name || "");
-
-        if (newName === null) return;
-
-        const newEmail = prompt("Enter your email address:", profile.email || "");
-
-        if (newEmail === null) return;
-
-        if (!newName.trim() || !newEmail.trim()) {
-            alert("Name and email cannot be empty.");
-            return;
-        }
-
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(newEmail.trim())) {
-            alert("Please enter a valid email address.");
-            return;
-        }
-
-        profile.name = newName.trim();
-        profile.email = newEmail.trim().toLowerCase();
-
-        saveProfile(profile);
-
-        // Update session email too
-        session.email = profile.email;
-
-        localStorage.setItem(
-            SESSION_KEY,
-            JSON.stringify(session)
-        );
-
-        displayProfile();
-
-        alert("Profile updated successfully!");
-    });
-
-    // Logout Feature
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", function (event) {
-            event.preventDefault();
-
-            const confirmLogout = confirm(
-                "Are you sure you want to logout?"
+        if (!response.ok) {
+            throw new Error(
+                data.error || data.message || "Request failed."
             );
-
-            if (confirmLogout) {
-
-                // Clear login session only
-                localStorage.removeItem(SESSION_KEY);
-
-                // Keep profile and project data saved
-                window.location.replace("login.html");
-            }
-        });
-    }
-
-    // Display Dashboard Statistics
-
-    function displayStatistics() {
-        const savedItems = getSavedItems();
-
-        const totalShared = savedItems.length;
-
-        const totalAvailable = savedItems.filter(function (item) {
-            return item.status === "Available";
-        }).length;
-
-        const totalRequested = savedItems.filter(function (item) {
-            return item.status === "Request Sent";
-        }).length;
-
-        document.getElementById("totalShared").textContent = totalShared;
-        document.getElementById("totalAvailable").textContent = totalAvailable;
-        document.getElementById("totalRequested").textContent = totalRequested;
-    }
-
-    // Display My Contributions
-
-    function displayContributions() {
-        const savedItems = getSavedItems();
-
-        myContributions.innerHTML = "";
-
-        if (savedItems.length === 0) {
-            myContributions.innerHTML =
-                "<p>You have not shared any items yet.</p>";
-            return;
         }
 
-        savedItems.forEach(function (item) {
-            const card = document.createElement("div");
-            card.className = "item-card";
-
-            const heading = document.createElement("h3");
-            heading.textContent = item.name;
-
-            const details = [
-                "Category: " + item.category,
-                "Quantity: " + item.quantity,
-                "Location: " + item.location,
-                item.description,
-                "Status: " + item.status
-            ];
-
-            card.appendChild(heading);
-
-            details.forEach(function (detail) {
-                const p = document.createElement("p");
-                p.textContent = detail;
-                card.appendChild(p);
-            });
-
-            // Edit Item Button
-
-            const editButton = document.createElement("button");
-            editButton.textContent = "Edit";
-            editButton.type = "button";
-
-            editButton.addEventListener("click", function () {
-                const items = getSavedItems();
-
-                const currentItem = items.find(function (savedItem) {
-                    return savedItem.id === item.id;
-                });
-
-                if (!currentItem) return;
-
-                const newName = prompt("Enter item name:", currentItem.name);
-                if (newName === null) return;
-
-                const newCategory = prompt("Enter category:", currentItem.category);
-                if (newCategory === null) return;
-
-                const newQuantity = prompt("Enter quantity:", currentItem.quantity);
-                if (newQuantity === null) return;
-
-                const newLocation = prompt("Enter location:", currentItem.location);
-                if (newLocation === null) return;
-
-                const newDescription = prompt("Enter description:", currentItem.description);
-                if (newDescription === null) return;
-
-                if (
-                    !newName.trim() ||
-                    !newCategory.trim() ||
-                    !newQuantity.trim() ||
-                    !newLocation.trim()
-                ) {
-                    alert("Please do not leave required fields empty.");
-                    return;
-                }
-
-                currentItem.name = newName.trim();
-                currentItem.category = newCategory.trim();
-                currentItem.quantity = newQuantity.trim();
-                currentItem.location = newLocation.trim();
-                currentItem.description = newDescription.trim();
-
-                saveItems(items);
-
-                displayContributions();
-                displayStatistics();
-
-                alert("Item updated successfully!");
-            });
-
-            // Delete Item Button
-
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Delete";
-            deleteButton.type = "button";
-
-            deleteButton.addEventListener("click", function () {
-                const confirmDelete = confirm(
-                    "Are you sure you want to delete " + item.name + "?"
-                );
-
-                if (!confirmDelete) return;
-
-                const updatedItems = getSavedItems().filter(
-                    function (savedItem) {
-                        return savedItem.id !== item.id;
-                    }
-                );
-
-                saveItems(updatedItems);
-
-                displayContributions();
-                displayStatistics();
-
-                alert("Item deleted successfully!");
-            });
-
-            card.appendChild(editButton);
-            card.appendChild(deleteButton);
-
-            myContributions.appendChild(card);
-        });
+        return data;
     }
 
-    // Display My Requests
+    // Create text element safely
+    function addDetail(card, text) {
+        const p = document.createElement("p");
+        p.textContent = text;
+        card.appendChild(p);
+    }
 
-    function displayRequests() {
-        const requestedItems = JSON.parse(
-            localStorage.getItem(REQUEST_KEY) || "[]"
-        );
+    // Display profile
+    function displayProfile() {
 
-        myRequests.innerHTML = "";
-
-        if (requestedItems.length === 0) {
-            myRequests.innerHTML =
-                "<p>You have not requested any items yet.</p>";
-            return;
+        if (profileName) {
+            profileName.textContent = profile.name || "Not set";
         }
 
-        requestedItems.forEach(function (item) {
-            const card = document.createElement("div");
-            card.className = "item-card";
+        if (profileEmail) {
+            profileEmail.textContent = profile.email || "Not set";
+        }
 
-            const heading = document.createElement("h3");
-            heading.textContent = item.name;
+        if (profileRole) {
+            profileRole.textContent =
+                role === "receiver" ? "Receiver" : "Donor";
+        }
 
-            const details = [
-                "Category: " + item.category,
-                "Quantity: " + item.quantity,
-                "Location: " + item.location,
-                item.description,
-                "Request Status: " + item.requestStatus
-            ];
+        if (userRole) {
+            userRole.value = role;
+            userRole.disabled = true;
+        }
 
-            card.appendChild(heading);
-
-            details.forEach(function (detail) {
-                const p = document.createElement("p");
-                p.textContent = detail;
-                card.appendChild(p);
-            });
-
-            myRequests.appendChild(card);
-        });
+        if (editProfileBtn) {
+            editProfileBtn.disabled = true;
+            editProfileBtn.title =
+                "Profile editing is not currently supported.";
+        }
     }
 
-    // Load Dashboard Data
+    // Show correct dashboard
+    function switchDashboard() {
 
-    displayProfile();
-    displayContributions();
-    displayRequests();
-    displayStatistics();
+        if (donorDashboard) {
+            donorDashboard.hidden = role !== "donor";
+        }
 
-    // Synchronize changes from other browser tabs
+        if (receiverDashboard) {
+            receiverDashboard.hidden = role !== "receiver";
+        }
+    }
 
-    window.addEventListener("storage", function (event) {
+    // Display donor contributions
+    async function displayContributions() {
 
-        // If session is removed in another tab, redirect to login
-        if (event.key === SESSION_KEY || event.key === null) {
+        if (!myContributions) return;
 
-            let currentSession;
+        myContributions.textContent = "Loading contributions...";
 
-            try {
-                currentSession = JSON.parse(
-                    localStorage.getItem(SESSION_KEY) || "null"
-                );
-            } catch (error) {
-                currentSession = null;
-            }
+        try {
 
-            if (!currentSession || currentSession.loggedIn !== true) {
-                window.location.replace("login.html");
+            const items = await apiRequest("/items");
+
+            const contributions = items.filter(function (item) {
+                return String(item.user_id) === String(profile.id);
+            });
+
+            myContributions.innerHTML = "";
+
+            if (contributions.length === 0) {
+                myContributions.textContent =
+                    "You have no contributions yet.";
                 return;
             }
+
+            contributions.forEach(function (item) {
+
+                const card = document.createElement("div");
+                card.className = "item-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = item.item_name;
+                card.appendChild(heading);
+
+                addDetail(card, "Category: " + (item.category || "Other"));
+                addDetail(card, "Quantity: " + item.quantity);
+                addDetail(card, "Location: " + (item.location || "Not specified"));
+                addDetail(card, "Description: " + (item.description || "Not provided"));
+                addDetail(card, "Status: " + (item.status || "available"));
+
+                // Edit item
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.textContent = "Edit";
+
+                editButton.addEventListener("click", async function () {
+
+                    const newName = prompt("Enter item name:", item.item_name);
+                    if (newName === null) return;
+
+                    const newQuantity = prompt("Enter quantity:", item.quantity);
+                    if (newQuantity === null) return;
+
+                    const newLocation = prompt("Enter location:", item.location);
+                    if (newLocation === null) return;
+
+                    const newDescription = prompt(
+                        "Enter description:",
+                        item.description || ""
+                    );
+                    if (newDescription === null) return;
+
+                    const quantity = Number(newQuantity);
+
+                    if (
+                        !newName.trim() ||
+                        !Number.isInteger(quantity) ||
+                        quantity <= 0 ||
+                        !newLocation.trim()
+                    ) {
+                        alert("Please enter valid item details.");
+                        return;
+                    }
+
+                    try {
+
+                        await apiRequest("/items/" + item.id, {
+                            method: "PUT",
+                            body: JSON.stringify({
+                                item_name: newName.trim(),
+                                quantity: quantity,
+                                location: newLocation.trim(),
+                                description: newDescription.trim(),
+                                category: item.category,
+                                condition: item.condition || ""
+                            })
+                        });
+
+                        alert("Item updated successfully!");
+                        await loadDashboard();
+
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+
+                // Delete item
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", async function () {
+
+                    if (!confirm("Are you sure you want to delete " + item.item_name + "?")) {
+                        return;
+                    }
+
+                    try {
+
+                        await apiRequest("/items/" + item.id, {
+                            method: "DELETE"
+                        });
+
+                        alert("Item deleted successfully!");
+                        await loadDashboard();
+
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+
+                card.appendChild(editButton);
+                card.appendChild(deleteButton);
+
+                myContributions.appendChild(card);
+            });
+
+        } catch (error) {
+
+            console.error("Contributions error:", error);
+
+            myContributions.textContent =
+                "Unable to load contributions: " + error.message;
         }
+    }
 
-        if (event.key === STORAGE_KEY || event.key === null) {
-            displayContributions();
-            displayStatistics();
-        }
+    // Display reservation requests
+    async function displayRequests() {
 
-        if (event.key === REQUEST_KEY || event.key === null) {
-            displayRequests();
-        }
+        const target = role === "donor"
+            ? myRequests
+            : receiverRequests;
 
-        if (event.key === PROFILE_KEY || event.key === null) {
-            const updatedProfile = getProfile();
+        if (!target) return;
 
-            if (updatedProfile) {
-                userRole.value = normalizeRole(updatedProfile.role);
+        target.textContent = "Loading requests...";
+
+        try {
+
+            const requests = await apiRequest("/reservations");
+
+            target.innerHTML = "";
+
+            if (!Array.isArray(requests) || requests.length === 0) {
+                target.textContent = role === "donor"
+                    ? "You have no incoming reservation requests."
+                    : "You have not requested any items yet.";
+                return;
             }
 
-            switchDashboard();
+            requests.forEach(function (reservation) {
+
+                const card = document.createElement("div");
+                card.className = "item-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    reservation.item_name || "Requested item";
+
+                card.appendChild(heading);
+
+                if (role === "donor") {
+
+                    addDetail(
+                        card,
+                        "Receiver Name: " +
+                        (reservation.requester_name || "Not available")
+                    );
+
+                    addDetail(
+                        card,
+                        "Receiver Email: " +
+                        (reservation.requester_email || "Not available")
+                    );
+
+                }
+
+                addDetail(card, "Quantity: " + reservation.quantity);
+                addDetail(card, "Status: " + reservation.status);
+
+                addDetail(
+                    card,
+                    "Request Date: " +
+                    (reservation.created_at || "Not available")
+                );
+
+                // Approve and reject buttons for pending donor requests
+                if (
+                    role === "donor" &&
+                    reservation.status === "pending"
+                ) {
+
+                    const approveButton = document.createElement("button");
+                    approveButton.type = "button";
+                    approveButton.textContent = "Approve";
+
+                    approveButton.addEventListener("click", function () {
+                        updateReservation(reservation.id, "approved");
+                    });
+
+                    const rejectButton = document.createElement("button");
+                    rejectButton.type = "button";
+                    rejectButton.textContent = "Reject";
+
+                    rejectButton.addEventListener("click", function () {
+                        updateReservation(reservation.id, "rejected");
+                    });
+
+                    card.appendChild(approveButton);
+                    card.appendChild(rejectButton);
+                }
+
+                target.appendChild(card);
+            });
+
+        } catch (error) {
+
+            console.error("Requests error:", error);
+
+            target.textContent =
+                "Unable to load requests: " + error.message;
+        }
+    }
+
+    // Update reservation status
+    async function updateReservation(id, status) {
+
+        const action = status === "approved" ? "approve" : "reject";
+
+        if (!confirm("Are you sure you want to " + action + " this request?")) {
+            return;
         }
 
-    });
+        try {
+
+            await apiRequest("/reservations/" + id, {
+                method: "PUT",
+                body: JSON.stringify({
+                    status: status
+                })
+            });
+
+            alert("Reservation " + status + " successfully!");
+
+            await loadDashboard();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // Display statistics
+    async function displayStatistics() {
+
+        try {
+
+            const items = await apiRequest("/items");
+            const requests = await apiRequest("/reservations");
+
+            const contributions = items.filter(function (item) {
+                return String(item.user_id) === String(profile.id);
+            });
+
+            const totalShared = document.getElementById("totalShared");
+            const totalAvailable = document.getElementById("totalAvailable");
+            const totalRequested = document.getElementById("totalRequested");
+
+            if (totalShared) {
+                totalShared.textContent = contributions.length;
+            }
+
+            if (totalAvailable) {
+                totalAvailable.textContent = contributions.filter(
+                    item => item.status === "available"
+                ).length;
+            }
+
+            if (totalRequested) {
+                totalRequested.textContent = requests.length;
+            }
+
+        } catch (error) {
+            console.error("Statistics error:", error);
+        }
+    }
+
+    // Refresh dashboard
+    async function loadDashboard() {
+
+        if (role === "donor") {
+            await displayContributions();
+        }
+
+        await displayRequests();
+        await displayStatistics();
+    }
+
+    // Logout
+    if (logoutBtn) {
+
+        logoutBtn.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+            if (confirm("Are you sure you want to logout?")) {
+
+                sessionStorage.removeItem("accessToken");
+                sessionStorage.removeItem("hyperlocalUserProfile");
+
+                window.location.replace("login.html");
+            }
+        });
+    }
+
+    // Initialize dashboard
+    displayProfile();
+    switchDashboard();
+    loadDashboard();
 
 });
