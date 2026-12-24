@@ -42,9 +42,7 @@
                 and build a better community.
             </p>
 
-            <a href="#share">
-                <button type="button">Share Your Surplus</button>
-            </a>
+            <a href="#share" class="btn">Share Your Surplus</a>
 
         </section>
 
@@ -64,9 +62,10 @@
                     type="text"
                     id="searchInput"
                     placeholder="Search for food, clothes, books..."
+                    aria-label="Search available items"
                 >
 
-                <select id="categoryFilter">
+                <select id="categoryFilter" aria-label="Filter by category">
                     <option value="all">All Categories</option>
                     <option value="food">Food</option>
                     <option value="clothing">Clothing</option>
@@ -76,7 +75,7 @@
 
             </div>
 
-            <!-- Items will be loaded from backend -->
+            <!-- Items loaded from backend -->
             <div class="items-container" id="itemsContainer">
 
                 <p>Loading available items...</p>
@@ -137,14 +136,6 @@
                     required
                 >
 
-                <label for="contact">Contact Information:</label>
-
-                <input
-                    type="text"
-                    id="contact"
-                    placeholder="Enter contact information"
-                >
-
                 <label for="description">Description:</label>
 
                 <textarea
@@ -193,5 +184,4 @@
     <script src="script.js"></script>
 
 </body>
-
 </html>

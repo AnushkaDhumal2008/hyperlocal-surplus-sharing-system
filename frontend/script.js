@@ -31,6 +31,17 @@ document.addEventListener("DOMContentLoaded", function () {
         };
     }
 
+    // Safely read API response
+    async function readResponse(response) {
+        const text = await response.text();
+
+        try {
+            return text ? JSON.parse(text) : {};
+        } catch (error) {
+            throw new Error("Invalid response received from the server.");
+        }
+    }
+
     // Create an item card
     function createItemCard(item) {
 
@@ -89,11 +100,11 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
 
             const response = await fetch(`${API_URL}/items`);
-            const data = await response.json();
+            const data = await readResponse(response);
 
             if (!response.ok) {
                 throw new Error(
-                    data.error || "Unable to load items."
+                    data.error || data.message || "Unable to load items."
                 );
             }
 
@@ -162,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     body: JSON.stringify(itemData)
                 });
 
-                const data = await response.json();
+                const data = await readResponse(response);
 
                 if (!response.ok) {
                     throw new Error(
@@ -232,7 +243,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 );
 
-                const data = await response.json();
+                const data = await readResponse(response);
 
                 if (!response.ok) {
                     throw new Error(
@@ -267,7 +278,7 @@ document.addEventListener("DOMContentLoaded", function () {
             : "";
 
         const selectedCategory = categoryFilter
-            ? categoryFilter.value
+            ? categoryFilter.value.toLowerCase()
             : "all";
 
         const itemCards =
@@ -277,14 +288,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const itemText = card.textContent.toLowerCase();
 
+            const categoryText =
+                card.querySelector("p")?.textContent.toLowerCase() || "";
+
             const matchesSearch =
                 itemText.includes(searchValue);
 
             const matchesCategory =
                 selectedCategory === "all" ||
-                card.querySelector("p").textContent
-                    .toLowerCase()
-                    .includes(selectedCategory.toLowerCase());
+                categoryText.includes(selectedCategory);
 
             card.style.display =
                 matchesSearch && matchesCategory ? "" : "none";
