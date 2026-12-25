@@ -28,7 +28,7 @@ The Hyperlocal Surplus Sharing System aims to connect people who have surplus it
 - Receivers can submit item requests.
 - Donors can approve or reject requests.
 - Donors can mark their items as available or unavailable.
-- Dashboard for managing items and requests.
+- Separate dashboards for managing items and requests.
 
 4. Technologies Used
 
@@ -50,10 +50,12 @@ hyperlocal-surplus-sharing-system/
 │   ├── users.py
 │   ├── items.py
 │   ├── reservations.py
+│   ├── main.py
 │   └── __init__.py
 │
 ├── database/
 │   ├── database.py
+│   ├── README.md
 │   ├── test_database.py
 │   └── test_operations.py
 │
@@ -65,20 +67,51 @@ hyperlocal-surplus-sharing-system/
 │   ├── forgot-password.html
 │   ├── style.css
 │   ├── dashboard.css
+│   ├── dashboard.js
 │   ├── script.js
+│   ├── login.css
 │   ├── login.js
+│   ├── register.css
 │   ├── register.js
-│   └── dashboard.js
+│   └── forgot-password.css
 │
-├── requirements.txt
+├── .gitignore
+├── DATABASE_SCHEMA.md
+├── DATABASE_TESTING.md
+├── PROJECT_ROADMAP.md
 ├── README.md
-└── PROJECT_ROADMAP.md
+└── requirements.txt
+
+Note: Local SQLite database files and virtual environment folders are excluded from Git using ".gitignore".
 
 6. Team Contributions
 
-- Member 1: Database Development
-- Member 2: Frontend Development
-- Member 3: Backend Development
+Member 1 – Database Development (Anushka)
+
+- Designed and implemented the SQLite database schema.
+- Created database tables and relationships.
+- Implemented database connection and operations.
+- Developed database testing scripts.
+- Prepared database documentation and testing reports.
+- Contributed to backend integration and fixes.
+
+Member 2 – Frontend Development (anushka12613810-cell)
+
+- Designed and styled the homepage.
+- Developed frontend pages for login and registration.
+- Implemented item browsing and request interactions.
+- Developed dashboard interfaces.
+- Integrated frontend interactions with backend APIs.
+
+Member 3 – Backend Development (DracoXapurvsupe)
+
+- Developed the initial Flask backend API.
+- Implemented backend application functionality.
+- Contributed to reservation and item management functionality.
+
+Additional Integration Contributions
+
+The team collaborated on merging development branches, resolving integration issues, improving backend functionality, and testing the complete application.
 
 7. How to Run the Project
 
@@ -112,11 +145,13 @@ The backend runs locally at:
 
 Step 6: Open the frontend
 
-Open "frontend/index.html" using VS Code Live Server.
+Open "frontend/index.html" using the VS Code Live Server extension.
 
 8. Project Status
 
-Core frontend, backend, database, authentication, item management, and reservation functionality have been implemented. Database tests and key application workflows have been tested.
+Core frontend, backend, database, authentication, item management, availability management, and reservation functionality have been implemented.
+
+Database tests and key application workflows have been tested.
 
 9. Future Enhancements
 

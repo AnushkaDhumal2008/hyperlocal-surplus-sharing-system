@@ -2,7 +2,7 @@ Project Roadmap
 
 Hyperlocal Surplus Sharing System
 
-This roadmap tracks the development progress of the Hyperlocal Surplus Sharing System.
+This roadmap tracks the development and completion of the Hyperlocal Surplus Sharing System.
 
 Phase 1: Project Setup
 
@@ -70,18 +70,25 @@ Phase 7: Testing and Improvements
 Phase 8: Final Documentation and Submission
 
 - [x] Update README.
-- [ ] Record and verify individual contributions.
-- [ ] Update final project roadmap after review.
+- [x] Record and verify individual contributions using Git history.
+- [x] Update final project roadmap.
 - [ ] Prepare project presentation.
 - [ ] Perform final demonstration.
 - [ ] Complete final project review.
 
 Team Development Branches
 
-- Member 1: database-development
-- Member 2: frontend-development
-- Member 3: backend-development
+- Member 1: "database-development"
+- Member 2: "frontend-development"
+- Member 3: "backend-development"
 
-Project Status: Core development and testing completed. Final documentation review and submission preparation remaining.
+Project Status
 
-Note: Location-based filtering and secure password-reset functionality are possible future enhancements.
+Core development, integration, and testing have been completed. Documentation and team contributions have been reviewed. Presentation preparation, final demonstration, and final project review remain.
+
+Future Enhancements
+
+- Secure password-reset functionality.
+- Location-based item discovery.
+- Improved user interface and experience.
+- Deployment to a production server.
